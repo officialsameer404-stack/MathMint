@@ -150,7 +150,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 const coin=(s=22)=>`<svg class="ic coin" width="${s}" height="${s}"><use href="#coin"/></svg>`;
 const gem=(s=22)=>`<svg class="ic gem" width="${s}" height="${s}"><use href="#gem"/></svg>`;
 const lvl=()=>Math.floor(Math.sqrt(S.xp/40))+1;
-const av=n=>{let h=0;for(const c of n)h+=c.charCodeAt(0)*7;return `<span class="av" style="background:hsl(${h%360} 55% 42%)">${esc(n[0]||"P")}</span>`};
+const av=(n,p,sz)=>{let h=0;for(const c of n)h+=c.charCodeAt(0)*7;const z=sz?`width:${sz}px;height:${sz}px;font-size:${Math.round(sz/2.6)}px;`:"";return `<span class="av" style="${z}background:hsl(${h%360} 55% 42%);position:relative;overflow:hidden">${esc(n[0]||"P")}${p?`<img src="${esc(p)}" referrerpolicy="no-referrer" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:""}</span>`};
 const bar=p=>`<div class="track"><i data-w="${Math.min(100,p)}"></i></div>`;
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2000)}
@@ -178,7 +178,7 @@ function render(){
 $("nav").onclick=e=>{const b=e.target.closest("button");if(b){S.tab=b.dataset.t;save();render()}};
 function home(){
  const L=lvl(),a=40*(L-1)**2,b=40*L*L,can=S.gems>=OFFER_GEMS,dc=S.last===today(),wk=S.streak?((S.streak-1)%7)+1:0;
- return `<div class="row">${av(S.name||"P")}<div><b>${esc(S.name||"Player")}</b><div class="muted">Level ${L}</div></div><span class="chip">Streak ${S.streak}</span></div>
+ return `<div class="row">${av(S.name||"P",S.photo)}<div><b>Welcome, ${esc((S.name||"Player").split(" ")[0])}</b><div class="muted">Level ${L}</div></div><span class="chip">Streak ${S.streak}</span></div>
  <div class="row"><div class="pill">${coin(34)}<div><div class="muted">Coins</div><div class="num cnt" data-k="coins">0</div></div></div><div class="pill">${gem(34)}<div><div class="muted">Gems</div><div class="num cnt" data-k="gems">0</div></div></div></div>
  <div class="card">${bar((S.xp-a)/(b-a)*100)}<div class="muted">${S.xp-a} of ${b-a} XP to level ${L+1}</div></div>
  <div class="card hero"><h2>Math Sprint</h2><div class="muted">3 questions, ${TIME_PER_Q/1000} seconds each. Answer 1 or more right to earn a gem.</div><button class="btn dark shine pulse" data-a="play">Play now</button></div>
@@ -196,7 +196,7 @@ function rank(){
  return `<h2>Ranking</h2><div class="card" style="align-items:center;text-align:center"><div class="muted">The leaderboard will show real players only. It turns on once real accounts and a database are connected.</div><div class="pill" style="flex:none">${coin(30)}<div><div class="muted">Your coins</div><div class="num cnt" data-k="coins">0</div></div></div></div>`;
 }
 function me(){
- return `<h2>Profile</h2><div class="card" style="align-items:center"><img class="logo" alt="MathMint logo" src="${LOGO}"><b>${esc(S.name)}</b><div class="muted">${esc(S.email)}</div></div>
+ return `<h2>Profile</h2><div class="card" style="align-items:center">${av(S.name||"P",S.photo,96)}<b>${esc(S.name)}</b><div class="muted">${esc(S.email)}</div></div>
  <div class="card"><div class="row"><span>Level</span><b>${lvl()}</b></div><div class="row"><span>Offers completed</span><b>${S.done}</b></div><div class="row"><span>Current streak</span><b>${S.streak}</b></div></div>
  <button class="btn ghost" data-a="snd">Sound: ${S.snd?"On":"Off"}</button><button class="btn" data-a="logout" style="background:var(--orange);color:#2b0f00">Log out</button>`;
 }
@@ -295,7 +295,7 @@ window.MM_user=u=>{
  if(u){
   Object.assign(S,{gems:0,coins:0,streak:0,last:"",done:0,xp:0});
   try{const d=JSON.parse(localStorage.getItem("mm_"+u.uid)||"null");if(d)Object.assign(S,d)}catch(e){}
-  S.uid=u.uid;S.name=u.displayName||"Player";S.email=u.email||"";save();
+  S.uid=u.uid;S.name=u.displayName||"Player";S.email=u.email||"";S.photo=u.photoURL||"";save();
   $("login").classList.add("hide");render();
  }else{$("login").classList.remove("hide")}
 };
